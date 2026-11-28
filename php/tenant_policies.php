@@ -47,6 +47,7 @@ $policies = [
     ],
 ];
 ?>
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -58,20 +59,28 @@ $policies = [
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 
+    <!-- Existing stylesheets -->
     <link rel="stylesheet" href="../css/owner_db.css?v=8">
     <link rel="stylesheet" href="../css/tenant_db.css?v=8">
     <link rel="stylesheet" href="../css/owner_ui.css?v=11">
+
+    <!-- Policies page-specific stylesheet -->
+    <link rel="stylesheet" href="../css/tenant_policies.css?v=2">
 </head>
-<body class="tenant-dashboard">
+
+<body class="tenant-dashboard tenant-policies-page">
+
 <div class="layout">
 
     <!-- SIDEBAR -->
     <aside class="sidebar">
+
         <picture>
             <img class="logo" src="../image/db_logo.png" alt="Residentia Boarding House">
         </picture>
 
         <nav class="nav">
+
             <a href="tenant_db.php" class="<?= $page === 'dashboard' ? 'active' : '' ?>">
                 <svg class="nav-icon" width="16" height="16" style="width:16px;height:16px;min-width:16px;max-width:16px;flex:0 0 16px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <rect x="3" y="3" width="7" height="9" rx="1"></rect>
@@ -122,19 +131,27 @@ $policies = [
                 </svg>
                 <span>Profile</span>
             </a>
+
         </nav>
-<a class="logout" href="../logout.php" style="display: flex; align-items: center; gap: 10px;">
+
+        <!-- LOG OUT -->
+        <a class="logout" href="../logout.php" style="display: flex; align-items: center; gap: 10px;">
             <svg class="nav-icon" width="16" height="16" style="width:16px;height:16px;min-width:16px;max-width:16px;flex:0 0 16px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
                 <polyline points="16 17 21 12 16 7"></polyline>
                 <line x1="21" y1="12" x2="9" y2="12"></line>
             </svg>
             <span>Log out</span>
+        </a>
+
     </aside>
 
-    <!-- MAIN -->
+    <!-- MAIN CONTENT -->
     <main class="main">
+
         <div class="tenant-home">
+
+            <!-- PAGE HEADER -->
             <section class="th-hero">
                 <div class="th-hero-main">
                     <div>
@@ -147,20 +164,32 @@ $policies = [
                 </div>
             </section>
 
+            <!-- POLICY CARDS -->
             <div class="th-grid">
+
                 <?php foreach ($policies as $rule): ?>
+
                     <section class="th-card">
+
                         <div class="th-card-head">
                             <h2><?= e($rule['title']) ?></h2>
                             <span class="th-tag soft"><?= e($rule['tag']) ?></span>
                         </div>
+
                         <p class="th-empty"><?= e($rule['summary']) ?></p>
+
                     </section>
+
                 <?php endforeach; ?>
+
             </div>
+
         </div>
+
     </main>
 
 </div>
+
 </body>
 </html>
+
