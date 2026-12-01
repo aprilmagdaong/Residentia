@@ -13,6 +13,7 @@ if (
     exit;
 }
 
+$page = 'maintenance';
 $tenant_id = (int)($_SESSION['tenant_id'] ?? 0);
 
 if ($tenant_id <= 0) {
@@ -191,7 +192,8 @@ $currentDate = date('l, F j, Y');
     <link rel="stylesheet" href="../css/owner_ui.css?v=11">
 
     <!-- MAINTENANCE PAGE CSS -->
-    <link rel="stylesheet" href="../css/tenant_maintenance.css?v=8">
+    <link rel="stylesheet" href="../css/tenant_maintenance.css?v=20">
+    <link rel="stylesheet" href="../css/portal_actions.css?v=4">
 </head>
 
 <body>
@@ -283,14 +285,6 @@ $currentDate = date('l, F j, Y');
                     <h1>Maintenance</h1>
                     <p>Submit repair requests and track the status of your maintenance request.</p>
                 </div>
-                <button
-                    type="button"
-                    class="maintenance-add-trigger"
-                    id="openMaintenanceRequest"
-                    <?= !$currentRoom ? 'disabled' : '' ?>
-                >
-                    + Add Request
-                </button>
             </header>
 
             <?php if ($success): ?>
@@ -320,9 +314,17 @@ $currentDate = date('l, F j, Y');
                             <p>Monitor your submitted requests and their status.</p>
                         </div>
 
-                        <span class="request-count">
-                            <?= count($requests) ?> <?= count($requests) === 1 ? 'Request' : 'Requests' ?>
-                        </span>
+                        <div class="maintenance-panel-actions">
+                            <button
+                                type="button"
+                                class="maintenance-add-trigger"
+                                id="openMaintenanceRequest"
+                                <?= !$currentRoom ? 'disabled' : '' ?>
+                            >
+                                + Add Request
+                            </button>
+
+                        </div>
                     </div>
 
                     <?php if (empty($requests)): ?>

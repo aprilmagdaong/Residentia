@@ -7,6 +7,7 @@ if (!isset($_SESSION['role']) || strtolower(trim((string)$_SESSION['role'])) !==
     exit;
 }
 
+$page = 'announcements';
 $owner_id = (int)($_SESSION['owner_id'] ?? 0);
 if ($owner_id <= 0) {
     die('Owner ID is missing. Please log in again.');
@@ -351,7 +352,8 @@ $curKey = date('Y-m');
     <title>Announcements | Residentia</title>
     <link rel="stylesheet" href="../css/owner_db.css?v=4">
     <link rel="stylesheet" href="../css/owner_ui.css?v=11">
-    <link rel="stylesheet" href="../css/owner_announcement.css?v=8">
+    <link rel="stylesheet" href="../css/owner_announcement.css?v=9">
+    <link rel="stylesheet" href="../css/portal_actions.css?v=4">
 </head>
 <body>
 <div class="layout">
@@ -464,9 +466,6 @@ $curKey = date('Y-m');
                     <h1>Announcements</h1>
                     <p>Share important updates and reminders with your tenants.</p>
                 </div>
-                <button type="button" class="an-add" id="anAdd">
-                    + Add Announcement
-                </button>
             </header>
 
             <?php if (($flash['type'] ?? '') === 'success'): ?>
@@ -486,6 +485,12 @@ $curKey = date('Y-m');
             <?php if ($error && !$old): ?>
                 <div class="an-alert error" role="alert"><?= e($error) ?></div>
             <?php endif; ?>
+
+            <div class="an-page-actions">
+                <button type="button" class="an-add" id="anAdd">
+                    + Add Announcement
+                </button>
+            </div>
 
             <section class="an-card">
                 <div class="an-toolbar">

@@ -236,8 +236,9 @@ foreach ($rooms as $r) {
     <title>Rooms | Residentia</title>
 
     <link rel="stylesheet" href="../css/owner_db.css?v=4">
-    <link rel="stylesheet" href="../css/owner_rooms.css?v=16">
+    <link rel="stylesheet" href="../css/owner_rooms.css?v=17">
     <link rel="stylesheet" href="../css/owner_ui.css?v=11">
+    <link rel="stylesheet" href="../css/portal_actions.css?v=4">
 
     
 </head>
@@ -376,13 +377,16 @@ foreach ($rooms as $r) {
                 <h1>Rooms</h1>
                 <p>Manage your boarding house rooms, capacity and availability.</p>
             </div>
-            <?php if (!empty($boardingHouses)): ?>
-                <button type="button" class="rm-add" id="openAdd">+ Add Room</button>
-            <?php endif; ?>
         </header>
 
         <?php if (empty($boardingHouses)): ?>
             <div class="rm-alert error">No boarding house is registered under your account. Please register your boarding house first.</div>
+        <?php endif; ?>
+
+        <?php if (!empty($boardingHouses)): ?>
+            <div class="rm-page-actions">
+                <button type="button" class="rm-add" id="openAdd">+ Add Room</button>
+            </div>
         <?php endif; ?>
 
         <!-- SUMMARY -->

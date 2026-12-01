@@ -8,6 +8,7 @@ if (!isset($_SESSION['role']) || strtolower(trim($_SESSION['role'])) !== 'owner'
     exit;
 }
 
+$page = 'reports';
 $owner_id = (int)($_SESSION['owner_id'] ?? 0);
 if ($owner_id <= 0) {
     die('Owner ID is missing. Please log in again.');
@@ -279,8 +280,9 @@ function url(array $extra = []): string {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Reports | Residentia</title>
     <link rel="stylesheet" href="../css/owner_db.css?v=5">
-    <link rel="stylesheet" href="../css/owner_reports.css?v=6">
+    <link rel="stylesheet" href="../css/owner_reports.css?v=8">
     <link rel="stylesheet" href="../css/owner_ui.css?v=14">
+    <link rel="stylesheet" href="../css/portal_actions.css?v=4">
 </head>
 <body>
 <div class="layout">
@@ -394,7 +396,6 @@ function url(array $extra = []): string {
                 <h1>Reports</h1>
                 <p>Review income, expenses and property performance.</p>
             </div>
-            <button type="button" class="rp-print" onclick="window.print()">Print Report</button>
         </header>
 
         <div class="rp-printhead">
@@ -403,6 +404,10 @@ function url(array $extra = []): string {
         </div>
 
         <?php if ($error): ?><div class="rp-alert error" role="alert"><?= e($error) ?></div><?php endif; ?>
+
+        <div class="rp-page-actions">
+            <button type="button" class="rp-print" onclick="window.print()">Print Report</button>
+        </div>
 
         <!-- SUMMARY -->
         <section class="rp-stats">

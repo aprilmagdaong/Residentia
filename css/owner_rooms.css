@@ -18,6 +18,7 @@
 .rm-header{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:22px}
 .rm-header h1{margin:0;color:var(--rm-ink)}
 .rm-header p{margin:6px 0 0;color:var(--rm-muted)}
+.rm-page-actions{display:flex;justify-content:flex-end;margin:-8px 0 18px}
 
 main.main .rm-add,
 main.main .rm-btn{

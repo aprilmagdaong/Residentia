@@ -75,26 +75,28 @@
     flex-wrap: wrap;
 }
 
-.maintenance-filter-button {
-    min-height: 38px;
-    padding: 8px 18px;
+.main .maintenance-filter-button {
+    width: auto;
+    min-width: 0;
+    min-height: 42px;
+    padding: 9px 18px;
     border: 1px solid var(--line);
-    border-radius: 999px;
+    border-radius: 8px;
     background: #ffffff;
     color: var(--muted);
     font-family: inherit;
-    font-size: 12px;
-    font-weight: 600;
+    font-size: 13px;
+    font-weight: 500;
     cursor: pointer;
     transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
 
-.maintenance-filter-button:hover {
+.main .maintenance-filter-button:hover {
     border-color: var(--accent);
     color: var(--accent-dark);
 }
 
-.maintenance-filter-button.active {
+.main .maintenance-filter-button.active {
     border-color: var(--accent-dark);
     background: var(--accent-dark);
     color: #ffffff;

@@ -344,7 +344,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <link rel="stylesheet" href="../css/tenant_db.css?v=10">
     <link rel="stylesheet" href="../css/tenant_portal.css?v=3">
     <link rel="stylesheet" href="../css/owner_ui.css?v=11">
-    <link rel="stylesheet" href="../css/tenant_profile.css?v=3">
+    <link rel="stylesheet" href="../css/tenant_profile.css?v=11">
+    <link rel="stylesheet" href="../css/portal_actions.css?v=4">
 </head>
 <body>
 <div class="layout">
@@ -418,7 +419,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         <p><?= e($tenant['email']) ?></p>
                     </div>
                 </div>
-                <button class="profile-edit-trigger" id="openProfileEditor" type="button">Edit Profile</button>
             </header>
 
             <?php if ($success): ?>
@@ -442,7 +442,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             <div class="profile-card">
                 <section class="profile-section">
-                    <h2>Personal Information</h2>
+                    <div class="profile-section-heading">
+                        <div>
+                            <h2>Personal Information</h2>
+                            <p>View and update your personal details.</p>
+                        </div>
+                        <button class="profile-edit-trigger" id="openProfileEditor" type="button">Edit Profile</button>
+                    </div>
                     <div class="profile-view-grid">
                         <div class="profile-view-field">
                             <span>First name</span>

@@ -66,6 +66,7 @@ $policies = [
 
     <!-- Policies page-specific stylesheet -->
     <link rel="stylesheet" href="../css/tenant_policies.css?v=2">
+    <link rel="stylesheet" href="../css/portal_actions.css?v=4">
 </head>
 
 <body class="tenant-dashboard tenant-policies-page">

@@ -204,7 +204,7 @@
   margin-bottom: 0;
 }
 
-.th-col {
+.th-stack {
   display: flex;
   flex-direction: column;
   gap: 20px;
@@ -269,7 +269,7 @@
 /* ---------- announcements ---------- */
 .th-featured {
   position: relative;
-  margin-bottom: 6px;
+  margin-bottom: 12px;
   padding: 18px 18px 18px 20px;
   border-radius: 12px;
   background: #f3f9f8;
@@ -297,55 +297,24 @@
   line-height: 1.7;
 }
 
-.th-badge {
-  position: absolute;
-  top: 16px;
-  right: 16px;
-  padding: 3px 10px;
-  border-radius: 999px;
-  background: var(--th-dark);
-  color: #ffffff;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.4px;
-  text-transform: uppercase;
+.th-maint-featured {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 20px;
 }
 
-.th-news {
-  list-style: none;
-  margin: 0;
-  padding: 0;
+.th-maint-content {
+  min-width: 0;
 }
 
-.th-news li {
-  padding: 14px 2px;
-  border-bottom: 1px solid var(--th-line);
+.th-maint-featured .th-pill {
+  margin-top: 0;
+  justify-self: end;
 }
 
-.th-news li:last-child {
-  border-bottom: 0;
-  padding-bottom: 0;
-}
-
-.th-news small {
-  display: block;
-  color: var(--th-muted);
-  font-size: 12px;
-}
-
-.th-news strong {
-  display: block;
-  margin: 3px 0;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--th-ink);
-}
-
-.th-news p {
-  margin: 0;
-  color: #4f5f5b;
-  font-size: 12px;
-  line-height: 1.6;
+.th-maint-completion {
+  margin-top: 8px;
 }
 
 /* ---------- billing summary ---------- */

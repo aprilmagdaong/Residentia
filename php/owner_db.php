@@ -263,7 +263,7 @@ if ($initials === '') {
     >
 
     <!-- Dashboard CSS -->
-    <link rel="stylesheet" href="../css/owner_db.css?v=11">
+    <link rel="stylesheet" href="../css/owner_db.css?v=12">
     <link rel="stylesheet" href="../css/owner_ui.css?v=11">
 </head>
 
@@ -409,23 +409,6 @@ if ($initials === '') {
                 </div>
             </div>
 
-            <div class="hero-metrics">
-                <div class="hero-metric">
-                    <span class="hero-metric-label">Occupancy</span>
-                    <strong class="hero-metric-value"><?= (int) $occupancyRate ?>%</strong>
-                    <span class="hero-metric-sub"><?= (int) $occupiedRooms ?> of <?= (int) $totalRooms ?> rooms</span>
-                </div>
-                <div class="hero-metric">
-                    <span class="hero-metric-label">Active Tenants</span>
-                    <strong class="hero-metric-value"><?= (int) $activeTenants ?></strong>
-                    <span class="hero-metric-sub">Assigned tenants</span>
-                </div>
-                <div class="hero-metric">
-                    <span class="hero-metric-label">Open Repairs</span>
-                    <strong class="hero-metric-value"><?= (int) $openRepairs ?></strong>
-                    <span class="hero-metric-sub"><?= (int) $unpaidPayments ?> unpaid/partial</span>
-                </div>
-            </div>
         </section>
 
 
@@ -534,7 +517,6 @@ if ($initials === '') {
             <!-- Occupancy -->
 
             <article class="stat">
-
                 <span class="label">
                     Occupancy
                 </span>

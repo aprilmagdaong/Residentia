@@ -1,5 +1,3 @@
-
-
 <?php
 session_start();
 require_once __DIR__ . '/php/index_config.php';
@@ -216,9 +214,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 <!-- Login Note -->
                 <p class="note">
-                    Tenant accounts are created by the owner.
-                    Ask your owner if you can't log in.
-                </p>
+    Tenant accounts are created by the owner.
+    Ask your owner if you can't log in.
+    <a href="learnmore.php" class="learn-more">Learn more about Residentia</a>
+</p>
 
             </form>
 

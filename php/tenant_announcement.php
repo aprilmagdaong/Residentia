@@ -61,7 +61,8 @@ $currentDate = date('l, F j, Y');
     <link rel="stylesheet" href="../css/tenant_db.css?v=4">
     <link rel="stylesheet" href="../css/tenant_portal.css?v=2">
     <link rel="stylesheet" href="../css/owner_ui.css?v=11">
-    <link rel="stylesheet" href="../css/tenant_announcement.css?v=2">
+    <link rel="stylesheet" href="../css/tenant_announcement.css?v=4">
+    <link rel="stylesheet" href="../css/portal_actions.css?v=4">
 </head>
 <body>
 <div class="layout">

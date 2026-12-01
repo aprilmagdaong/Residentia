@@ -70,6 +70,14 @@ main.main .bl-btn-ghost:hover{background:#eef6f4;transform:translateY(-1px)}
 /* ---------- main card + tabs ---------- */
 .bl-card{background:#fff;border:1px solid var(--bl-line);border-radius:var(--bl-radius);box-shadow:var(--bl-shadow);padding:22px}
 .bl-tabs{display:flex;gap:6px;padding:4px;margin-bottom:18px;background:#f1f5f3;border-radius:12px;width:fit-content;max-width:100%}
+.bl-page-actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin:-8px 0 18px}
+.bl-card-topbar{display:flex;align-items:center;justify-content:flex-start;gap:16px;margin-bottom:18px}
+.bl-card-topbar .bl-tabs{margin-bottom:0;flex-shrink:0}
+main.main .bl-page-actions .bl-add{
+  min-height:42px;padding:9px 18px;border:1px solid #24988d;border-radius:8px;
+  background:#24988d;color:#fff;font-size:13px;font-weight:500;
+}
+main.main .bl-page-actions .bl-add:hover{border-color:#197c74;background:#197c74}
 main.main .bl-tab{
   min-height:38px;padding:8px 18px;border-radius:9px;background:transparent;border:0;color:var(--bl-muted);
   font-size:13px;font-weight:600;gap:8px;
@@ -415,6 +423,7 @@ main.main .bl-link:hover{background:#eef6f4}
   border:0!important;
 }
 @media(max-width:650px){
+  .bl-page-actions{margin-top:-6px}
   .bl-dialog.bill-dialog{width:calc(100vw - 20px);max-height:92vh}
   .bl-dialog.bill-dialog .bill-form{padding:18px 16px 0}
   .bl-dialog.bill-dialog .bl-dlg-head{

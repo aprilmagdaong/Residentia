@@ -23,6 +23,7 @@
 }
 .rp-header h1{margin:0;color:var(--rp-ink);font-size:28px;line-height:1.2}
 .rp-header p{margin:4px 0 0;color:var(--rp-muted);font-size:14px}
+.rp-page-actions{display:flex;justify-content:flex-end;margin:-8px 0 16px}
 
 main.main .rp-print{
   background:var(--rp-dark);border:1px solid var(--rp-dark);color:#fff;
@@ -53,7 +54,7 @@ main.main .rp-print:hover{background:#1a5a56;border-color:#1a5a56;transform:tran
 }
 .rp-quick{display:flex;gap:6px;flex-wrap:wrap}
 .rp-chip{
-  display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:7px 16px;
+  display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:7px 14px;
   border-radius:999px;background:#fff;border:1px solid var(--rp-line);
   color:var(--rp-muted);font-size:12px;font-weight:600;text-decoration:none;
   cursor:pointer;transition:background-color .16s ease,border-color .16s ease,color .16s ease;

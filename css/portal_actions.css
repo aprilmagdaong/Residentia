@@ -1,0 +1,69 @@
+body .layout .main button.bl-add,
+body .layout .main button.bl-btn:not(.ghost):not(.danger),
+body .layout .main button.rm-add,
+body .layout .main button.rm-btn:not(.ghost):not(.danger):not(#occDone),
+body .layout .main button.tn-add,
+body .layout .main button.tn-btn:not(.ghost):not(.danger),
+body .layout .main button.tn-number-add,
+body .layout .main button.an-add,
+body .layout .main button.an-empty-action,
+body .layout .main button.an-btn:not(.ghost):not(.danger),
+body .layout .main button.rp-print,
+body .layout .main a.rp-export,
+body .layout .main button.maintenance-add-trigger,
+body .layout .main button.maintenance-save-button,
+body .layout .main .maintenance-form button.btn,
+body .layout .main button.profile-edit-trigger,
+body .layout .main button.profile-save,
+body .layout .main button.profile-add-number,
+body .layout .main button.an-chip.active,
+body .layout .main button.bl-chip.active,
+body .layout .main button.rm-chip.active,
+body .layout .main button.tn-chip.active,
+body .layout .main button.filter-button.active,
+body .layout .main button.maintenance-filter-button.active,
+body .layout .main a.rp-chip.active {
+    background: #24988d;
+    border-color: #24988d;
+    color: #fff;
+}
+
+body .layout .main button.an-chip,
+body .layout .main button.bl-chip,
+body .layout .main button.rm-chip,
+body .layout .main button.tn-chip,
+body .layout .main button.filter-button,
+body .layout .main button.maintenance-filter-button,
+body .layout .main a.rp-chip {
+    border-radius: 999px;
+}
+
+body .layout .main button.bl-add:hover,
+body .layout .main button.bl-btn:not(.ghost):not(.danger):not(:disabled):hover,
+body .layout .main button.rm-add:hover,
+body .layout .main button.rm-btn:not(.ghost):not(.danger):not(#occDone):hover,
+body .layout .main button.tn-add:hover,
+body .layout .main button.tn-btn:not(.ghost):not(.danger):not(:disabled):hover,
+body .layout .main button.tn-number-add:hover,
+body .layout .main button.an-add:hover,
+body .layout .main button.an-empty-action:hover,
+body .layout .main button.an-btn:not(.ghost):not(.danger):not(:disabled):hover,
+body .layout .main button.rp-print:hover,
+body .layout .main a.rp-export:hover,
+body .layout .main button.maintenance-add-trigger:hover,
+body .layout .main button.maintenance-save-button:hover,
+body .layout .main .maintenance-form button.btn:hover,
+body .layout .main button.profile-edit-trigger:hover,
+body .layout .main button.profile-save:hover,
+body .layout .main button.profile-add-number:hover,
+body .layout .main button.an-chip.active:hover,
+body .layout .main button.bl-chip.active:hover,
+body .layout .main button.rm-chip.active:hover,
+body .layout .main button.tn-chip.active:hover,
+body .layout .main button.filter-button.active:hover,
+body .layout .main button.maintenance-filter-button.active:hover,
+body .layout .main a.rp-chip.active:hover {
+    background: #197c74;
+    border-color: #197c74;
+    color: #fff;
+}

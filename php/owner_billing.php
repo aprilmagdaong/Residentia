@@ -9,6 +9,7 @@ if (!isset($_SESSION['role']) || strtolower(trim($_SESSION['role'])) !== 'owner'
     exit;
 }
 
+$page = 'billing';
 $owner_id = (int)($_SESSION['owner_id'] ?? 0);
 if ($owner_id <= 0) {
     die('Owner ID is missing from your session. Please log in again.');
@@ -24,6 +25,7 @@ $selectedMonth = preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', (string)$requestedMonth
 $monthStart = $selectedMonth . '-01';
 $monthEnd = (new DateTimeImmutable($monthStart))->modify('first day of next month')->format('Y-m-d');
 $monthLabel = date('F Y', strtotime($monthStart));
+$billingRecordsStart = (new DateTimeImmutable($monthStart))->modify('-1 month')->format('Y-m-d');
 
 function e($value): string { return htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8'); }
 function peso($amount): string { return '₱' . number_format((float)$amount, 2); }
@@ -82,7 +84,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             if (!$billing_id) { throw new Exception('Please select a billing record.'); }
             if ($amount === false || $amount === null || $amount <= 0) { throw new Exception('Please enter a valid payment amount.'); }
-            if (!in_array($method, ['Cash', 'GCash', 'Bank Transfer'], true)) { throw new Exception('Please select a valid payment method.'); }
+            if (abs($amount - round($amount, 2)) > 0.00000001) { throw new Exception('Payment amount can have at most two decimal places.'); }
+            if (!in_array($method, ['Cash', 'GCash'], true)) { throw new Exception('Please select a valid payment method.'); }
             if ($receipt === '') { throw new Exception('Receipt number is required.'); }
 
             $pdo->beginTransaction();
@@ -101,7 +104,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             $balance = round((float)$bill['total_bill'] - (float)$bill['total_paid'], 2);
             if ($balance <= 0) { throw new Exception('This bill is already fully paid.'); }
-            if ($amount > $balance + 0.001) { throw new Exception('Payment exceeds the remaining balance of ' . peso($balance) . '.'); }
+            if ($amount > $balance) { throw new Exception('Payment cannot exceed the remaining bill balance of ' . peso($balance) . '.'); }
 
             $q = $pdo->prepare("SELECT payment_id FROM payment WHERE receipt_number = ?");
             $q->execute([$receipt]);
@@ -112,8 +115,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 ->execute([$owner_id, $billing_id, $method, $receipt, $amount]);
 
             // Business rule: Paid / Partial / Unpaid (Overdue kapag lampas na sa due date)
-            $newPaid = (float)$bill['total_paid'] + $amount;
-            if ($newPaid + 0.001 >= (float)$bill['total_bill']) {
+            $newPaid = round((float)$bill['total_paid'] + $amount, 2);
+            if ($newPaid >= (float)$bill['total_bill']) {
                 $newStatus = 'Paid';
             } elseif (!empty($bill['due_date']) && strtotime($bill['due_date']) < strtotime(date('Y-m-d'))) {
                 $newStatus = 'Overdue';
@@ -225,8 +228,8 @@ $stmt = $pdo->prepare("
 ");
 $stmt->execute([$owner_id]);
 $allBillings = $stmt->fetchAll(PDO::FETCH_ASSOC);
-$billings = array_values(array_filter($allBillings, static function ($b) use ($monthStart, $monthEnd) {
-    return $b['billing_start_date'] >= $monthStart && $b['billing_start_date'] < $monthEnd;
+$billings = array_values(array_filter($allBillings, static function ($b) use ($billingRecordsStart, $monthEnd) {
+    return $b['billing_start_date'] >= $billingRecordsStart && $b['billing_start_date'] < $monthEnd;
 }));
 
 // Charges (breakdown)
@@ -286,14 +289,7 @@ foreach ($activeTenants as $tenant) {
 
 /* Kuwenta */
 $totalCollected = 0; $totalOutstanding = 0; $overdueCount = 0; $overdueAmount = 0;
-$billData = []; $payByBill = [];
-
-foreach ($allPayments as $p) {
-    $payByBill[$p['billing_id']][] = [
-        'receipt' => $p['receipt_number'], 'date' => date('M j, Y h:i A', strtotime($p['payment_date'])),
-        'method' => $p['payment_method'], 'amount' => (float)$p['amount_paid'],
-    ];
-}
+$billData = [];
 
 foreach ($billings as &$b) {
     $b['balance'] = max(0, round((float)$b['total_bill'] - (float)$b['total_paid'], 2));
@@ -312,7 +308,7 @@ foreach ($billings as &$b) {
         'period' => fperiod($b['billing_start_date']),
         'due' => fdate($b['due_date']), 'status' => $b['shown'],
         'total' => (float)$b['total_bill'], 'paid' => (float)$b['total_paid'], 'balance' => $b['balance'],
-        'charges' => $charges[$b['billing_id']] ?? [], 'payments' => $payByBill[$b['billing_id']] ?? [],
+        'charges' => $charges[$b['billing_id']] ?? [],
     ];
 }
 unset($b);
@@ -325,6 +321,7 @@ $receipts = [];
 foreach ($payments as $p) {
     $bd = $billData[$p['billing_id']] ?? null;
     $receipts[$p['payment_id']] = [
+        'billingId' => (int)$p['billing_id'],
         'receipt' => $p['receipt_number'], 'date' => date('M j, Y h:i A', strtotime($p['payment_date'])),
         'tenant' => $p['first_name'] . ' ' . $p['last_name'], 'period' => fperiod($p['billing_start_date']),
         'method' => $p['payment_method'], 'amount' => (float)$p['amount_paid'],
@@ -347,8 +344,9 @@ do {
     <title>Billing &amp; Payments | Residentia</title>
 
     <link rel="stylesheet" href="../css/owner_db.css?v=4">
-    <link rel="stylesheet" href="../css/owner_billing.css?v=12">
+    <link rel="stylesheet" href="../css/owner_billing.css?v=15">
     <link rel="stylesheet" href="../css/owner_ui.css?v=11">
+    <link rel="stylesheet" href="../css/portal_actions.css?v=4">
 </head>
 <body>
 <div class="layout">
@@ -465,10 +463,6 @@ do {
                 <h1>Billing &amp; Payments</h1>
                 <p>Create bills, record payments and monitor outstanding balances.</p>
             </div>
-            <div class="bl-header-actions">
-                <button type="button" class="bl-btn-ghost" id="openBill">+ Create Bill</button>
-                <button type="button" class="bl-add" id="openPay">+ Record Payment</button>
-            </div>
         </header>
 
         <?php if (($flash['type'] ?? '') === 'success'): ?>
@@ -483,6 +477,11 @@ do {
             <div class="bl-alert error" role="alert"><?= e($flash['msg'] ?? '') ?></div>
         <?php endif; ?>
         <?php if ($error && !$old): ?><div class="bl-alert error" role="alert"><?= e($error) ?></div><?php endif; ?>
+
+        <div class="bl-page-actions">
+            <button type="button" class="bl-add" id="openBill">+ Create Bill</button>
+            <button type="button" class="bl-add" id="openPay">+ Record Payment</button>
+        </div>
 
         <!-- SUMMARY -->
         <section class="bl-stats">
@@ -505,9 +504,11 @@ do {
 
         <!-- TABS -->
         <section class="bl-card">
-            <div class="bl-tabs" role="tablist">
-                <button type="button" class="bl-tab active" role="tab" data-tab="bills">Billing Records <span><?= count($billings) ?></span></button>
-                <button type="button" class="bl-tab" role="tab" data-tab="history">Payment History <span><?= count($payments) ?></span></button>
+            <div class="bl-card-topbar">
+                <div class="bl-tabs" role="tablist">
+                    <button type="button" class="bl-tab active" role="tab" data-tab="bills">Billing Records <span><?= count($billings) ?></span></button>
+                    <button type="button" class="bl-tab" role="tab" data-tab="history">Payment History <span><?= count($payments) ?></span></button>
+                </div>
             </div>
 
             <!-- BILLING RECORDS -->
@@ -542,7 +543,7 @@ do {
                         </thead>
                         <tbody id="blBody">
                         <?php if (!$billings): ?>
-                            <tr><td colspan="8" class="bl-empty">No billing records for <?= e($monthLabel) ?>.</td></tr>
+                            <tr><td colspan="8" class="bl-empty">No billing records for <?= e(date('F Y', strtotime($billingRecordsStart))) ?> and <?= e($monthLabel) ?>.</td></tr>
                         <?php else: foreach ($billings as $b):
                             $st = strtolower($b['shown']);
                             $name = $b['first_name'] . ' ' . $b['last_name'];
@@ -585,7 +586,7 @@ do {
                                 <th>Payment Date</th>
                                 <th>Method</th>
                                 <th>Amount Paid</th>
-                                <th>Receipt</th>
+                                <th>Actions</th>
                             </tr>
                         </thead>
                         <tbody id="phBody">
@@ -601,7 +602,10 @@ do {
                                 <td><?= e(date('M j, Y · h:i A', strtotime($p['payment_date']))) ?></td>
                                 <td><?= e($p['payment_method']) ?></td>
                                 <td><strong><?= peso($p['amount_paid']) ?></strong></td>
-                                <td><button type="button" class="bl-link js-receipt" data-id="<?= (int)$p['payment_id'] ?>">Print</button></td>
+                                <td>
+                                    <button type="button" class="bl-link js-payment-view" data-id="<?= (int)$p['payment_id'] ?>">View</button>
+                                    <button type="button" class="bl-link js-receipt" data-id="<?= (int)$p['payment_id'] ?>">Print</button>
+                                </td>
                             </tr>
                         <?php endforeach; endif; ?>
                             <tr id="phNoMatch" hidden><td colspan="7" class="bl-empty">No payments match your search.</td></tr>
@@ -699,16 +703,12 @@ do {
                         <button type="button" class="bl-method-option" role="option" data-value="GCash" aria-selected="false">
                             <span class="bl-method-option-copy"><strong>GCash</strong><small>Mobile wallet payment</small></span>
                         </button>
-                        <button type="button" class="bl-method-option" role="option" data-value="Bank Transfer" aria-selected="false">
-                            <span class="bl-method-option-copy"><strong>Bank Transfer</strong><small>Direct bank payment</small></span>
-                        </button>
                     </div>
                 </div>
                 <select name="payment_method" id="payment_method" class="bl-native-tenant" tabindex="-1" aria-hidden="true">
                     <option value="">Select method</option>
                     <option value="Cash">Cash</option>
                     <option value="GCash">GCash</option>
-                    <option value="Bank Transfer">Bank Transfer</option>
                 </select>
                 <small class="bl-method-error" id="paymentMethodError" role="alert" hidden>Please select a payment method.</small>
             </div>
@@ -863,15 +863,36 @@ do {
             <h3 class="bl-sub">Charges</h3>
             <ul class="bl-lines" id="vCharges"></ul>
             <div class="bl-sum" id="vSum"></div>
-
-            <h3 class="bl-sub">Payments</h3>
-            <ul class="bl-lines" id="vPays"></ul>
         </div>
 
         <!-- Fixed footer actions. -->
         <div class="bl-dlg-foot bl-view-foot">
             <button type="button" class="bl-btn ghost js-close">Close</button>
             <button type="button" class="bl-btn" id="vPay">Record Payment</button>
+        </div>
+    </div>
+</dialog>
+
+<!-- PAYMENT DETAILS DIALOG -->
+<dialog id="paymentViewDialog" class="bl-dialog view-dialog" aria-labelledby="pvTitle">
+    <div class="bl-form bl-view-form">
+        <div class="bl-view-head">
+            <div class="bl-dlg-head">
+                <div class="bl-view-heading-copy">
+                    <h2 id="pvTitle">Payment Details</h2>
+                    <p><span id="pvTenant"></span> · <span id="pvPeriod"></span></p>
+                </div>
+                <button type="button" class="bl-x js-close" aria-label="Close">&times;</button>
+            </div>
+            <div class="bl-vstatus"><span class="bl-pill paid" id="pvMethod"></span></div>
+        </div>
+        <div class="bl-view-content">
+            <h3 class="bl-sub">Payment Information</h3>
+            <ul class="bl-lines" id="pvInformation"></ul>
+            <div class="bl-sum" id="pvSummary"></div>
+        </div>
+        <div class="bl-dlg-foot bl-view-foot">
+            <button type="button" class="bl-btn ghost js-close">Close</button>
         </div>
     </div>
 </dialog>
@@ -890,8 +911,8 @@ do {
     var successDialog = $('blSuccessDialog');
     if (successDialog) successDialog.showModal();
 
-    var payDlg = $('payDialog'), billDlg = $('billDialog'), viewDlg = $('viewDialog');
-    [payDlg, billDlg, viewDlg].forEach(function (d) {
+    var payDlg = $('payDialog'), billDlg = $('billDialog'), viewDlg = $('viewDialog'), paymentViewDlg = $('paymentViewDialog');
+    [payDlg, billDlg, viewDlg, paymentViewDlg].forEach(function (d) {
         d.querySelectorAll('.js-close').forEach(function (b) { b.addEventListener('click', function () { d.close(); }); });
         d.addEventListener('click', function (e) { if (e.target === d) d.close(); });
     });
@@ -1282,18 +1303,47 @@ do {
                 var row = el('div', i === 2 ? 'row last' : 'row'); row.appendChild(el('span', '', r[0])); row.appendChild(el('strong', '', r[1])); sum.appendChild(row);
             });
 
-            var ps = $('vPays'); ps.innerHTML = '';
-            if (!d.payments.length) { ps.appendChild(el('li', 'bl-none', 'No payments yet.')); }
-            d.payments.forEach(function (p) {
-                var li = el('li'); var l = el('div'); l.appendChild(el('strong', '', p.receipt)); l.appendChild(el('small', '', p.date + ' · ' + p.method));
-                li.appendChild(l); li.appendChild(el('span', 'v', peso(p.amount))); ps.appendChild(li);
-            });
-
             $('vPay').hidden = !(d.balance > 0);
             viewDlg.showModal();
         });
     });
     $('vPay').addEventListener('click', function () { viewDlg.close(); openPay(currentBill); });
+
+    /* ---------- Payment details ---------- */
+    document.querySelectorAll('.js-payment-view').forEach(function (b) {
+        b.addEventListener('click', function () {
+            var r = receipts[b.dataset.id]; if (!r) return;
+            $('pvTitle').textContent = 'Receipt ' + r.receipt;
+            $('pvTenant').textContent = r.tenant;
+            $('pvPeriod').textContent = r.period;
+            $('pvMethod').textContent = r.method;
+
+            var info = $('pvInformation'); info.innerHTML = '';
+            [
+                ['Payment date', r.date],
+                ['Tenant', r.tenant],
+                ['Bill', 'Bill #' + r.billingId],
+                ['Billing period', r.period],
+                ['Payment method', r.method],
+                ['Receipt number', r.receipt],
+            ].forEach(function (item) { line(info, item[0], item[1]); });
+
+            var summary = $('pvSummary'); summary.innerHTML = '';
+            [
+                ['Amount paid', peso(r.amount)],
+                ['Total bill', peso(r.total)],
+                ['Paid to date', peso(r.paid)],
+                ['Remaining balance', peso(r.balance)]
+            ].forEach(function (item, index) {
+                var row = el('div', index === 3 ? 'row last' : 'row');
+                row.appendChild(el('span', '', item[0]));
+                row.appendChild(el('strong', '', item[1]));
+                summary.appendChild(row);
+            });
+
+            paymentViewDlg.showModal();
+        });
+    });
 
     /* ---------- Print receipt ---------- */
     function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }

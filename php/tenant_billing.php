@@ -8,6 +8,7 @@ if (strtolower(trim($_SESSION['role'] ?? '')) !== 'tenant') {
     exit;
 }
 
+$page = 'billing';
 $tenantId = (int) ($_SESSION['tenant_id'] ?? 0);
 if ($tenantId <= 0) {
     http_response_code(403);
@@ -51,10 +52,17 @@ $stmt = $pdo->prepare("
     ORDER BY b.due_date DESC, b.billing_id DESC
 ");
 $stmt->execute([$tenantId]);
-$billings = $stmt->fetchAll(PDO::FETCH_ASSOC);
+$allBillings = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+$billingRecordsEnd = (new DateTimeImmutable(date('Y-m') . '-01'))->modify('first day of next month')->format('Y-m-d');
+$billingRecordsStart = (new DateTimeImmutable(date('Y-m') . '-01'))->modify('-1 month')->format('Y-m-d');
+$billings = array_values(array_filter($allBillings, static function ($bill) use ($billingRecordsStart, $billingRecordsEnd) {
+    return $bill['billing_start_date'] >= $billingRecordsStart
+        && $bill['billing_start_date'] < $billingRecordsEnd;
+}));
 
 $stmt = $pdo->prepare("
-    SELECT p.payment_id, p.receipt_number, p.payment_method, p.payment_date, p.amount_paid,
+    SELECT p.payment_id, p.billing_id, p.receipt_number, p.payment_method, p.payment_date, p.amount_paid,
            b.billing_start_date, b.billing_end_date
     FROM payment p
     INNER JOIN billing b ON b.billing_id = p.billing_id
@@ -63,6 +71,28 @@ $stmt = $pdo->prepare("
 ");
 $stmt->execute([$tenantId]);
 $payments = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+$stmt = $pdo->prepare("
+    SELECT bd.billing_id, bd.charge_type, bd.amount
+    FROM billing_details bd
+    INNER JOIN billing b ON b.billing_id = bd.billing_id
+    WHERE b.tenant_id = ?
+    ORDER BY bd.billing_details_id
+");
+$stmt->execute([$tenantId]);
+$billingDetails = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+$billDetails = [];
+foreach ($billingDetails as $detail) {
+    $billingId = (int) $detail['billing_id'];
+    if (!isset($billDetails[$billingId])) {
+        $billDetails[$billingId] = [];
+    }
+    $billDetails[$billingId][] = [
+        'type' => $detail['charge_type'],
+        'amount' => (float) $detail['amount'],
+    ];
+}
 
 $today = date('Y-m-d');
 $totalOutstanding = 0.0;
@@ -91,6 +121,33 @@ foreach ($billings as &$bill) {
 }
 unset($bill);
 
+$tenantBillData = [];
+foreach ($billings as $bill) {
+    $billingId = (int) $bill['billing_id'];
+    $tenantBillData[$billingId] = [
+        'period' => billingPeriod($bill['billing_start_date']),
+        'due' => billingDate($bill['due_date']),
+        'status' => $bill['shown_status'],
+        'charges' => $billDetails[$billingId] ?? [],
+        'total' => (float) $bill['total_bill'],
+        'paid' => (float) $bill['total_paid'],
+        'balance' => (float) $bill['balance'],
+    ];
+}
+
+$tenantPaymentData = [];
+foreach ($payments as $payment) {
+    $paymentId = (int) $payment['payment_id'];
+    $tenantPaymentData[$paymentId] = [
+        'billingId' => (int) $payment['billing_id'],
+        'receipt' => $payment['receipt_number'],
+        'period' => billingPeriod($payment['billing_start_date']),
+        'date' => billingDate($payment['payment_date']),
+        'method' => $payment['payment_method'],
+        'amount' => (float) $payment['amount_paid'],
+    ];
+}
+
 $username = $_SESSION['username'] ?? 'Tenant';
 $currentDate = date('l, F j, Y');
 ?>
@@ -102,8 +159,9 @@ $currentDate = date('l, F j, Y');
     <title>Billing &amp; Payments | Residentia</title>
     <link rel="stylesheet" href="../css/owner_db.css?v=2">
     <link rel="stylesheet" href="../css/owner_ui.css?v=11">
-    <link rel="stylesheet" href="../css/owner_billing.css?v=1">
-    <link rel="stylesheet" href="../css/tenant_billing.css?v=3">
+    <link rel="stylesheet" href="../css/owner_billing.css?v=14">
+    <link rel="stylesheet" href="../css/tenant_billing.css?v=7">
+    <link rel="stylesheet" href="../css/portal_actions.css?v=4">
 </head>
 <body>
 <div class="layout">
@@ -227,11 +285,12 @@ $currentDate = date('l, F j, Y');
                                     <th>Paid</th>
                                     <th>Balance</th>
                                     <th>Status</th>
+                                    <th>Action</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 <?php if (!$billings): ?>
-                                    <tr><td colspan="7" class="bl-empty">No billing records yet.</td></tr>
+                                    <tr><td colspan="8" class="bl-empty">No billing records yet.</td></tr>
                                 <?php else: ?>
                                     <?php foreach ($billings as $bill): ?>
                                         <?php $statusClass = strtolower(preg_replace('/[^a-zA-Z0-9]+/', '', (string) $bill['shown_status'])); ?>
@@ -243,9 +302,18 @@ $currentDate = date('l, F j, Y');
                                             <td><?= e(peso($bill['total_paid'])) ?></td>
                                             <td class="<?= $bill['balance'] > 0 ? 'bl-due' : 'bl-zero' ?>"><?= e(peso($bill['balance'])) ?></td>
                                             <td><span class="bl-pill <?= e($statusClass) ?>"><?= e($bill['shown_status']) ?></span></td>
+                                            <td>
+                                                <button
+                                                    type="button"
+                                                    class="bl-link tenant-bill-view"
+                                                    data-bill-id="<?= (int) $bill['billing_id'] ?>"
+                                                >
+                                                    View
+                                                </button>
+                                            </td>
                                         </tr>
                                     <?php endforeach; ?>
-                                    <tr id="tenantBillsNoMatch" hidden><td colspan="7" class="bl-empty">No billing records match your search.</td></tr>
+                                    <tr id="tenantBillsNoMatch" hidden><td colspan="8" class="bl-empty">No billing records match your search.</td></tr>
                                 <?php endif; ?>
                             </tbody>
                         </table>
@@ -262,11 +330,12 @@ $currentDate = date('l, F j, Y');
                                     <th>Payment Date</th>
                                     <th>Method</th>
                                     <th>Amount</th>
+                                    <th>Action</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 <?php if (!$payments): ?>
-                                    <tr><td colspan="5" class="bl-empty">No payments have been recorded yet.</td></tr>
+                                    <tr><td colspan="6" class="bl-empty">No payments have been recorded yet.</td></tr>
                                 <?php else: ?>
                                     <?php foreach ($payments as $payment): ?>
                                         <tr data-tenant-payment-row>
@@ -275,9 +344,18 @@ $currentDate = date('l, F j, Y');
                                             <td><?= e(billingDate($payment['payment_date'])) ?></td>
                                             <td><?= e($payment['payment_method']) ?></td>
                                             <td><strong><?= e(peso($payment['amount_paid'])) ?></strong></td>
+                                            <td>
+                                                <button
+                                                    type="button"
+                                                    class="bl-link tenant-payment-view"
+                                                    data-payment-id="<?= (int) $payment['payment_id'] ?>"
+                                                >
+                                                    View
+                                                </button>
+                                            </td>
                                         </tr>
                                     <?php endforeach; ?>
-                                    <tr id="tenantPaymentsNoMatch" hidden><td colspan="5" class="bl-empty">No payments match your search.</td></tr>
+                                    <tr id="tenantPaymentsNoMatch" hidden><td colspan="6" class="bl-empty">No payments match your search.</td></tr>
                                 <?php endif; ?>
                             </tbody>
                         </table>
@@ -287,8 +365,164 @@ $currentDate = date('l, F j, Y');
         </div>
     </main>
 </div>
+<dialog id="tenantBillViewDialog" class="bl-dialog view-dialog" aria-labelledby="tenantBillViewTitle">
+    <div class="bl-form bl-view-form">
+        <div class="bl-view-head">
+            <div class="bl-dlg-head">
+                <div class="bl-view-heading-copy">
+                    <h2 id="tenantBillViewTitle">Bill Details</h2>
+                    <p><span id="tenantBillViewPeriod"></span> · Due <span id="tenantBillViewDue"></span></p>
+                </div>
+                <button type="button" class="bl-x" id="tenantBillViewClose" aria-label="Close">&times;</button>
+            </div>
+            <div class="bl-vstatus"><span class="bl-pill" id="tenantBillViewStatus"></span></div>
+        </div>
+        <div class="bl-view-content">
+            <h3 class="bl-sub">Charges</h3>
+            <ul class="bl-lines" id="tenantBillViewCharges"></ul>
+            <div class="bl-sum" id="tenantBillViewSummary"></div>
+        </div>
+        <div class="bl-dlg-foot bl-view-foot">
+            <button type="button" class="bl-btn ghost" id="tenantBillViewFooterClose">Close</button>
+        </div>
+    </div>
+</dialog>
+<dialog id="tenantPaymentViewDialog" class="bl-dialog view-dialog tenant-payment-view-dialog" aria-labelledby="tenantPaymentViewTitle">
+    <div class="bl-form bl-view-form">
+        <div class="bl-view-head">
+            <div class="bl-dlg-head">
+                <div class="bl-view-heading-copy">
+                    <h2 id="tenantPaymentViewTitle">Payment Details</h2>
+                    <p><span id="tenantPaymentViewReceipt"></span> · <span id="tenantPaymentViewPeriod"></span></p>
+                </div>
+                <button type="button" class="bl-x" id="tenantPaymentViewClose" aria-label="Close">&times;</button>
+            </div>
+            <div class="bl-vstatus"><span class="bl-pill resolved" id="tenantPaymentViewMethod"></span></div>
+        </div>
+        <div class="bl-view-content">
+            <h3 class="bl-sub">Payment Information</h3>
+            <ul class="bl-lines" id="tenantPaymentViewInformation"></ul>
+            <div class="bl-sum" id="tenantPaymentViewSummary"></div>
+        </div>
+        <div class="bl-dlg-foot bl-view-foot">
+            <button type="button" class="bl-btn ghost" id="tenantPaymentViewFooterClose">Close</button>
+        </div>
+    </div>
+</dialog>
 <script>
 (function () {
+    var billData = <?= json_encode($tenantBillData, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+    var paymentData = <?= json_encode($tenantPaymentData, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+    var viewDialog = document.getElementById('tenantBillViewDialog');
+    var paymentViewDialog = document.getElementById('tenantPaymentViewDialog');
+    var peso = function (amount) {
+        return '₱' + Number(amount).toLocaleString('en-PH', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+    };
+
+    function makeElement(tag, className, text) {
+        var element = document.createElement(tag);
+        if (className) element.className = className;
+        if (text !== undefined) element.textContent = text;
+        return element;
+    }
+
+    function closeViewDialog() {
+        if (viewDialog && viewDialog.open) viewDialog.close();
+    }
+
+    document.querySelectorAll('.tenant-bill-view').forEach(function (button) {
+        button.addEventListener('click', function () {
+            var data = billData[button.dataset.billId];
+            if (!data) return;
+
+            document.getElementById('tenantBillViewTitle').textContent = 'Bill #' + button.dataset.billId;
+            document.getElementById('tenantBillViewPeriod').textContent = data.period;
+            document.getElementById('tenantBillViewDue').textContent = data.due;
+
+            var status = document.getElementById('tenantBillViewStatus');
+            status.textContent = data.status;
+            status.className = 'bl-pill ' + data.status.toLowerCase().replace(/[^a-z0-9]+/g, '');
+
+            var charges = document.getElementById('tenantBillViewCharges');
+            charges.innerHTML = '';
+            if (!data.charges.length) {
+                charges.appendChild(makeElement('li', 'bl-none', 'No charges recorded.'));
+            } else {
+                data.charges.forEach(function (charge) {
+                    var row = makeElement('li');
+                    row.appendChild(makeElement('span', '', charge.type));
+                    row.appendChild(makeElement('span', 'v', peso(charge.amount)));
+                    charges.appendChild(row);
+                });
+            }
+
+            var summary = document.getElementById('tenantBillViewSummary');
+            summary.innerHTML = '';
+            [['Total bill', data.total], ['Paid', data.paid], ['Balance', data.balance]].forEach(function (item, index) {
+                var row = makeElement('div', index === 2 ? 'row last' : 'row');
+                row.appendChild(makeElement('span', '', item[0]));
+                row.appendChild(makeElement('strong', '', peso(item[1])));
+                summary.appendChild(row);
+            });
+
+            viewDialog.showModal();
+        });
+    });
+
+    document.getElementById('tenantBillViewClose').addEventListener('click', closeViewDialog);
+    document.getElementById('tenantBillViewFooterClose').addEventListener('click', closeViewDialog);
+    viewDialog.addEventListener('click', function (event) {
+        if (event.target === viewDialog) closeViewDialog();
+    });
+
+    function closePaymentViewDialog() {
+        if (paymentViewDialog && paymentViewDialog.open) paymentViewDialog.close();
+    }
+
+    document.querySelectorAll('.tenant-payment-view').forEach(function (button) {
+        button.addEventListener('click', function () {
+            var data = paymentData[button.dataset.paymentId];
+            if (!data) return;
+
+            document.getElementById('tenantPaymentViewTitle').textContent = 'Payment Details';
+            document.getElementById('tenantPaymentViewReceipt').textContent = 'Receipt #' + data.receipt;
+            document.getElementById('tenantPaymentViewPeriod').textContent = data.period;
+            document.getElementById('tenantPaymentViewMethod').textContent = data.method;
+
+            var information = document.getElementById('tenantPaymentViewInformation');
+            information.innerHTML = '';
+            [
+                ['Bill', 'Bill #' + data.billingId],
+                ['Payment date', data.date],
+                ['Payment method', data.method],
+                ['Receipt number', data.receipt]
+            ].forEach(function (item) {
+                var row = makeElement('li');
+                row.appendChild(makeElement('span', '', item[0]));
+                row.appendChild(makeElement('span', 'v', item[1]));
+                information.appendChild(row);
+            });
+
+            var summary = document.getElementById('tenantPaymentViewSummary');
+            summary.innerHTML = '';
+            var amountRow = makeElement('div', 'row last');
+            amountRow.appendChild(makeElement('span', '', 'Amount paid'));
+            amountRow.appendChild(makeElement('strong', '', peso(data.amount)));
+            summary.appendChild(amountRow);
+
+            paymentViewDialog.showModal();
+        });
+    });
+
+    document.getElementById('tenantPaymentViewClose').addEventListener('click', closePaymentViewDialog);
+    document.getElementById('tenantPaymentViewFooterClose').addEventListener('click', closePaymentViewDialog);
+    paymentViewDialog.addEventListener('click', function (event) {
+        if (event.target === paymentViewDialog) closePaymentViewDialog();
+    });
+
     var tabs = Array.prototype.slice.call(document.querySelectorAll('.tenant-billing-records .bl-tab'));
     var panels = {
         bills: document.getElementById('tenant-bills-panel'),

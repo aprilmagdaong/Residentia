@@ -12,6 +12,7 @@ if (
     exit;
 }
 
+$page = 'maintenance';
 $owner_id = (int)($_SESSION['owner_id'] ?? 0);
 
 if ($owner_id <= 0) {
@@ -136,8 +137,9 @@ foreach ($requests as $request) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Maintenance | Residentia</title>
     <link rel="stylesheet" href="../css/owner_db.css?v=4">
-    <link rel="stylesheet" href="../css/owner_maintenance.css?v=5">
+    <link rel="stylesheet" href="../css/owner_maintenance.css?v=7">
     <link rel="stylesheet" href="../css/owner_ui.css?v=11">
+    <link rel="stylesheet" href="../css/portal_actions.css?v=4">
 </head>
 <body>
 <div class="layout">

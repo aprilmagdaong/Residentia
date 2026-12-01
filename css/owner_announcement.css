@@ -40,6 +40,12 @@
     margin-bottom: 24px;
 }
 
+.an-page-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin: -8px 0 18px;
+}
+
 .an-eyebrow {
     display: inline-block;
     margin-bottom: 7px;

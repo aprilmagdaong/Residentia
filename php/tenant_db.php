@@ -140,7 +140,7 @@ $q = $pdo->prepare("
     FROM maintenance_request
     WHERE tenant_id = ?
     ORDER BY request_date DESC, request_id DESC
-    LIMIT 3
+    LIMIT 2
 ");
 $q->execute([$tenant_id]);
 $myMaintenance = $q->fetchAll(PDO::FETCH_ASSOC);
@@ -154,7 +154,7 @@ $q = $pdo->prepare("
     INNER JOIN announcement a ON a.announcement_id = ar.announcement_id
     WHERE ar.tenant_id = ?
     ORDER BY a.date_published DESC, a.announcement_id DESC
-    LIMIT 4
+    LIMIT 2
 ");
 $q->execute([$tenant_id]);
 $announcements = $q->fetchAll(PDO::FETCH_ASSOC);
@@ -186,7 +186,7 @@ $statusClass = strtolower($tenant['status']);
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="../css/owner_db.css?v=10">
-    <link rel="stylesheet" href="../css/tenant_db.css?v=10">
+    <link rel="stylesheet" href="../css/tenant_db.css?v=11">
     <link rel="stylesheet" href="../css/owner_ui.css?v=11">
 </head>
 <body class="tenant-dashboard">
@@ -339,25 +339,13 @@ $statusClass = strtolower($tenant['status']);
                     <?php if (!$announcements): ?>
                         <p class="th-empty">No announcements yet. New updates from the owner will show up here.</p>
                     <?php else: ?>
-                        <?php $latest = $announcements[0]; ?>
-                        <article class="th-featured">
-                            <span class="th-badge">Latest</span>
-                            <small><?= e(fdate($latest['date_published'])) ?></small>
-                            <h3><?= e($latest['announcement_title']) ?></h3>
-                            <p><?= e(mb_strimwidth($latest['announcement_message'], 0, 260, '…', 'UTF-8')) ?></p>
-                        </article>
-
-                        <?php if (count($announcements) > 1): ?>
-                        <ul class="th-news">
-                            <?php foreach (array_slice($announcements, 1) as $a): ?>
-                                <li>
-                                    <small><?= e(fdate($a['date_published'])) ?></small>
-                                    <strong><?= e($a['announcement_title']) ?></strong>
-                                    <p><?= e(mb_strimwidth($a['announcement_message'], 0, 120, '…', 'UTF-8')) ?></p>
-                                </li>
-                            <?php endforeach; ?>
-                        </ul>
-                        <?php endif; ?>
+                        <?php foreach ($announcements as $a): ?>
+                            <article class="th-featured">
+                                <small><?= e(fdate($a['date_published'])) ?></small>
+                                <h3><?= e($a['announcement_title']) ?></h3>
+                                <p><?= e(mb_strimwidth($a['announcement_message'], 0, 260, '…', 'UTF-8')) ?></p>
+                            </article>
+                        <?php endforeach; ?>
                     <?php endif; ?>
                 </section>
 
@@ -373,23 +361,24 @@ $statusClass = strtolower($tenant['status']);
                     <?php if (!$myMaintenance): ?>
                         <p class="th-empty">No maintenance requests submitted yet. Need a repair? Submit a request anytime.</p>
                     <?php else: ?>
-                        <ul class="th-maint-list">
-                            <?php foreach ($myMaintenance as $m):
+                        <?php foreach ($myMaintenance as $m):
                                 $mClass = strtolower(str_replace(' ', '-', $m['status']));
                                 $title = !empty($m['request_title']) ? $m['request_title'] : mb_strimwidth($m['request_description'], 0, 48, '…', 'UTF-8');
-                            ?>
-                            <li>
-                                <div class="th-maint-info">
-                                    <strong><?= e($title) ?></strong>
-                                    <small>
-                                        Requested <?= e(fdate($m['request_date'])) ?>
-                                        <?= !empty($m['completion_date']) ? ' · Completed ' . e(fdate($m['completion_date'])) : '' ?>
-                                    </small>
+                        ?>
+                            <article class="th-featured th-maint-featured">
+                                <div class="th-maint-content">
+                                    <small><?= e(fdate($m['request_date'])) ?></small>
+                                    <h3><?= e($title) ?></h3>
+                                    <p><?= e($m['request_description']) ?></p>
+                                    <?php if (!empty($m['completion_date'])): ?>
+                                        <small class="th-maint-completion">
+                                            Completed <?= e(fdate($m['completion_date'])) ?>
+                                        </small>
+                                    <?php endif; ?>
                                 </div>
                                 <span class="th-pill <?= e($mClass) ?>"><?= e($m['status']) ?></span>
-                            </li>
-                            <?php endforeach; ?>
-                        </ul>
+                            </article>
+                        <?php endforeach; ?>
                     <?php endif; ?>
                 </section>
 

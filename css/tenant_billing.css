@@ -81,7 +81,47 @@
     text-align: right;
 }
 
+.tenant-billing-page .tenant-bill-view,
+.tenant-billing-page .tenant-payment-view {
+    min-height: 36px;
+    padding: 7px 14px;
+}
+
+#tenantBillViewDialog,
+#tenantPaymentViewDialog {
+    width: min(760px, calc(100vw - 32px));
+    height: min(760px, 88vh);
+    max-height: 88vh;
+}
+
+#tenantBillViewDialog .bl-view-head,
+#tenantPaymentViewDialog .bl-view-head {
+    padding: 24px 28px 16px;
+}
+
+#tenantBillViewDialog .bl-view-content,
+#tenantPaymentViewDialog .bl-view-content {
+    padding: 18px 28px 24px;
+}
+
 @media (max-width: 650px) {
+    #tenantBillViewDialog,
+    #tenantPaymentViewDialog {
+        width: calc(100vw - 20px);
+        height: 92vh;
+        max-height: 92vh;
+    }
+
+    #tenantBillViewDialog .bl-view-head,
+    #tenantPaymentViewDialog .bl-view-head {
+        padding: 18px 18px 14px;
+    }
+
+    #tenantBillViewDialog .bl-view-content,
+    #tenantPaymentViewDialog .bl-view-content {
+        padding: 16px 18px 20px;
+    }
+
     .tenant-billing-page > .bl-header h1 {
         font-size: 21px;
     }

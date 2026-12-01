@@ -10,6 +10,7 @@ if (strtolower(trim($_SESSION['role'] ?? '')) !== 'owner') {
     exit;
 }
 
+$page = 'tenants';
 function e($value): string { return htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8'); }
 function initials($name): string {
     $out = '';
@@ -473,8 +474,9 @@ $roomOpts = roomOptions($rooms);
     <title>Tenants | Residentia</title>
 
     <link rel="stylesheet" href="../css/owner_db.css?v=4">
-    <link rel="stylesheet" href="../css/owner_tenants.css?v=28">
+    <link rel="stylesheet" href="../css/owner_tenants.css?v=29">
     <link rel="stylesheet" href="../css/owner_ui.css?v=11">
+    <link rel="stylesheet" href="../css/portal_actions.css?v=4">
 </head>
 <body>
 <div class="layout">
@@ -591,7 +593,6 @@ $roomOpts = roomOptions($rooms);
                 <h1>Tenants</h1>
                 <p>Register tenants, assign rooms and keep their records in one place.</p>
             </div>
-            <button type="button" class="tn-add" id="openAdd">+ Add Tenant</button>
         </header>
 
         <?php if (($flash['type'] ?? '') === 'success'): ?>
@@ -606,6 +607,10 @@ $roomOpts = roomOptions($rooms);
             <div class="tn-alert <?= e($flash['type']) ?>" role="status"><?= e($flash['msg'] ?? '') ?></div>
         <?php endif; ?>
         <?php if ($error && !$old): ?><div class="tn-alert error" role="alert"><?= e($error) ?></div><?php endif; ?>
+
+        <div class="tn-page-actions">
+            <button type="button" class="tn-add" id="openAdd">+ Add Tenant</button>
+        </div>
 
         <!-- LIST -->
         <section class="tn-card">

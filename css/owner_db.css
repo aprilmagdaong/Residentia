@@ -405,8 +405,8 @@ input {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-height: 40px;
-    padding: 10px 17px;
+    min-height: 36px;
+    padding: 8px 14px;
     background: var(--accent-dark);
     border: 1px solid var(--accent-dark);
     border-radius: 8px;

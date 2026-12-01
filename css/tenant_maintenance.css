@@ -27,7 +27,7 @@ body .layout .main .tenant-maintenance-page .tenant-header {
     margin: 0;
     color: var(--ink);
     font-size: 26px;
-    font-weight: 700;
+    font-weight: 500;
     line-height: 1.2;
 }
 
@@ -43,7 +43,7 @@ body .layout .main .tenant-maintenance-page .tenant-header {
 
 .tenant-maintenance-page .tenant-panel-header {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     justify-content: space-between;
     gap: 16px;
     margin-bottom: 18px;
@@ -62,6 +62,32 @@ body .layout .main .tenant-maintenance-page .tenant-header {
     color: var(--muted);
     font-size: 12.5px;
     line-height: 1.45;
+}
+
+.tenant-maintenance-page .maintenance-panel-actions {
+    display: flex;
+    flex-shrink: 0;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+}
+
+.tenant-maintenance-page .maintenance-add-trigger {
+    width: auto;
+    min-width: 0;
+    min-height: 42px;
+    padding: 9px 18px;
+    border: 1px solid #24988D;
+    border-radius: 8px;
+    background: #24988D;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.tenant-maintenance-page .maintenance-add-trigger:hover {
+    border-color: #197C74;
+    background: #197C74;
 }
 
 /* =========================================
